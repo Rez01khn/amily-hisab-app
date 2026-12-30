@@ -153,19 +153,28 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   Widget _bigAmount(String question) {
     return Column(children: [
       const SizedBox(height: 12),
-      TextField(
-        controller: _amount,
-        autofocus: widget.existing == null,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 44, fontWeight: FontWeight.bold, color: Color(0xFF16302A)),
-        decoration: const InputDecoration(
-          prefixText: '৳',
-          prefixStyle: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Color(0xFF16302A)),
-          hintText: '0',
-          border: InputBorder.none,
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFD8E2DE), width: 1.5),
+        ),
+        child: TextField(
+          controller: _amount,
+          autofocus: widget.existing == null,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Color(0xFF16302A)),
+          decoration: const InputDecoration(
+            prefixText: '৳ ',
+            prefixStyle: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF16302A)),
+            hintText: '0',
+            border: InputBorder.none,
+          ),
         ),
       ),
+      const SizedBox(height: 8),
       Text(question, style: const TextStyle(color: Colors.grey, fontSize: 15)),
       const SizedBox(height: 20),
     ]);

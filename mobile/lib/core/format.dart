@@ -12,9 +12,13 @@ String taka(int paisa) {
   return '$sign৳$whole.${frac.toString().padLeft(2, '0')}';
 }
 
-/// User input "1250.50" -> 125050 paisa (integer).
+/// User input "1250.50" or "১২৫০.৫০" -> 125050 paisa (integer).
 int takaToPaisa(String input) {
-  final v = double.tryParse(input.trim().replaceAll(',', '').replaceAll('৳', '')) ?? 0;
+  var normalized = input.trim().replaceAll(',', '').replaceAll('৳', '');
+  for (var i = 0; i < _bnDigits.length; i++) {
+    normalized = normalized.replaceAll(_bnDigits[i], '$i');
+  }
+  final v = double.tryParse(normalized) ?? 0;
   return (v * 100).round();
 }
 
