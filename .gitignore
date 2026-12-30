@@ -1,0 +1,6 @@
+backend/vendor/
+backend/.env
+mobile/.dart_tool/
+mobile/build/
+*.log
+.DS_Store

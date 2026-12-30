@@ -1,0 +1,46 @@
+/// Simple Bangla/English toggle for main labels.
+class S {
+  final bool bn;
+  const S(this.bn);
+  String get appName => bn ? 'পরিবার হিসাব' : 'Family Hisab';
+  String get login => bn ? 'লগইন' : 'Login';
+  String get register => bn ? 'রেজিস্ট্রেশন' : 'Register';
+  String get name => bn ? 'নাম' : 'Name';
+  String get email => 'Email';
+  String get password => bn ? 'পাসওয়ার্ড' : 'Password';
+  String get dashboard => bn ? 'ড্যাশবোর্ড' : 'Dashboard';
+  String get history => bn ? 'হিসাব' : 'History';
+  String get members => bn ? 'সদস্য' : 'Members';
+  String get more => bn ? 'আরও' : 'More';
+  String get income => bn ? 'আয়' : 'Income';
+  String get expense => bn ? 'খরচ' : 'Expense';
+  String get savings => bn ? 'সঞ্চয়' : 'Savings';
+  String get remaining => bn ? 'বাকি টাকা' : 'Remaining';
+  String get opening => bn ? 'আগের মাসের বাকি' : 'Opening balance';
+  String get addIncome => bn ? 'আয় যোগ করুন' : 'Add income';
+  String get addExpense => bn ? 'খরচ যোগ করুন' : 'Add expense';
+  String get transfer => bn ? 'ট্রান্সফার' : 'Transfer';
+  String get addSavings => bn ? 'সঞ্চয়ে রাখুন' : 'Add savings';
+  String get amount => bn ? 'টাকার পরিমাণ' : 'Amount (taka)';
+  String get whoSpent => bn ? 'কে খরচ করলো' : 'Ke khoroch korlo';
+  String get whoReceived => bn ? 'কে পেলো' : 'Ke pelo';
+  String get whoseMoney => bn ? 'কার টাকা থেকে গেলো' : 'Kar taka theke gelo';
+  String get where => bn ? 'কোথায় / কাকে দিলো' : 'Kothay / kake dilo';
+  String get why => bn ? 'কি জন্য' : 'Ki jonno (note)';
+  String get category => bn ? 'ক্যাটাগরি' : 'Category';
+  String get account => bn ? 'অ্যাকাউন্ট' : 'Account';
+  String get save => bn ? 'সেভ করুন' : 'Save';
+  String get budgets => bn ? 'বাজেট' : 'Budgets';
+  String get reminders => bn ? 'রিমাইন্ডার' : 'Reminders';
+  String get reports => bn ? 'রিপোর্ট' : 'Reports';
+  String get settings => bn ? 'সেটিংস' : 'Settings';
+  String get invite => bn ? 'ইনভাইট করুন' : 'Invite member';
+  String get earning => bn ? 'আয় করে' : 'Earning';
+  String get nonEarning => bn ? 'আয় করে না' : 'Non-earning';
+  String get relation => bn ? 'সম্পর্ক' : 'Relation';
+  String get shared => bn ? 'পরিবারের' : 'Shared';
+  String get personal => bn ? 'ব্যক্তিগত' : 'Personal';
+  String get search => bn ? 'খুঁজুন (কাকে/কি জন্য)' : 'Search payee/note';
+  String get logout => bn ? 'লগআউট' : 'Logout';
+  String get leaveFamily => bn ? 'পরিবার ছেড়ে যান' : 'Leave family';
+}
