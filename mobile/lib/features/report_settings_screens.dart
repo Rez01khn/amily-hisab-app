@@ -11,6 +11,7 @@ import '../core/format.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import '../widgets/common.dart';
+import 'transaction_form_screen.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -49,23 +50,23 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         MonthSwitcher(month: _month, onChanged: (m) => setState(() => _month = m)),
         data.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Text('Data asche na. $e'),
+          error: (e, _) => Text('${s.dataError} $e'),
           data: (d) {
             final categories = (d['categories'] as List)
                 .map((e) => Map<String, dynamic>.from(e as Map)).toList();
             final members = (d['members'] as List)
                 .map((e) => Map<String, dynamic>.from(e as Map)).toList();
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Category onujayi khoroch',
+              Text(s.bn ? 'ক্যাটাগরি অনুযায়ী খরচ' : 'Expense by category',
                   style: Theme.of(context).textTheme.titleMedium),
-              if (categories.isEmpty) const Text('Khoroch nai.'),
+              if (categories.isEmpty) Text(s.noExpenseThisMonth),
               ...categories.map((c) => UsageBar(
                     label: '${c['category_name']} (${c['count']} bar)',
                     percent: (c['percent'] as num).toDouble(),
                     rightText: taka(c['total_paisa'] as int),
                   )),
               const SizedBox(height: 20),
-              Text('Member onujayi', style: Theme.of(context).textTheme.titleMedium),
+              Text(s.bn ? 'সদস্য অনুযায়ী' : 'By member', style: Theme.of(context).textTheme.titleMedium),
               ...members.map((m) => Card(child: ListTile(
                     leading: CircleAvatar(child: Text((m['name'] as String)[0])),
                     title: Text('${m['name']} (${m['relation_label']})'),
@@ -301,8 +302,20 @@ class MoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final accounts = ref.watch(accountsProvider);
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
+      Text(s.more, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 12),
       Card(child: Column(children: [
+        ListTile(leading: const Icon(Icons.swap_horiz, color: Colors.orange),
+            title: Text(s.transfer),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const TransactionFormScreen(type: 'transfer')))),
+        ListTile(leading: const Icon(Icons.savings_outlined, color: Colors.blue),
+            title: Text(s.addSavings),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const TransactionFormScreen(type: 'savings')))),
         ListTile(leading: const Icon(Icons.pie_chart), title: Text(s.budgets),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/budgets')),
@@ -320,7 +333,7 @@ class MoreScreen extends ConsumerWidget {
       Text(s.account, style: Theme.of(context).textTheme.titleMedium),
       accounts.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Text('Data asche na. $e'),
+        error: (e, _) => Text('${s.dataError} $e'),
         data: (list) => Column(children: [
           ...list.map((a) => Card(child: ListTile(
                 leading: const Icon(Icons.account_balance),

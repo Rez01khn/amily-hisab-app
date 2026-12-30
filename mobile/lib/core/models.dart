@@ -38,11 +38,13 @@ class Category {
   final int id;
   final String name;
   final String? nameBn;
+  final String? icon;
   final bool isCustom;
   Category.fromJson(Map<String, dynamic> j)
       : id = j['id'] as int,
         name = j['name'] as String,
         nameBn = j['name_bn'] as String?,
+        icon = j['icon'] as String?,
         isCustom = j['is_custom'] as bool? ?? false;
   String label(bool bn) => bn && nameBn != null ? nameBn! : name;
 }

@@ -37,11 +37,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Entry delete korben?'),
+        title: Text(ref.read(stringsProvider).bn ? 'এই হিসাব মুছে ফেলবে?' : 'Delete this entry?'),
         content: Text('${tx.payee ?? tx.categoryName ?? tx.type} — ${taka(tx.amountPaisa)}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Na')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(ref.read(stringsProvider).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(ref.read(stringsProvider).delete)),
         ],
       ),
     );
@@ -49,7 +49,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     try {
       await ref.read(apiProvider).dio.delete('/transactions/${tx.id}');
       refreshHisab(ref);
-      if (mounted) showOk(context, 'Delete hoyeche, hisab update hoye geche.');
+      if (mounted) showOk(context, ref.read(stringsProvider).bn ? 'মুছে ফেলা হয়েছে, হিসাব আপডেট হয়েছে।' : 'Deleted, hisab updated.');
     } catch (e) {
       if (mounted) showError(context, ApiClient.errorMessage(e));
     }
@@ -61,7 +61,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final key = '$_month|$_type|$_search';
     final txs = ref.watch(transactionsProvider(key));
     return Column(children: [
-      MonthSwitcher(month: _month, onChanged: (m) => setState(() => _month = m)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Row(children: [
+          Expanded(child: Text(s.history,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold))),
+          MonthSwitcher(month: _month, onChanged: (m) => setState(() => _month = m)),
+        ]),
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: TextField(
@@ -78,7 +85,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text(t.isEmpty ? 'Sob' : t),
+                label: Text(switch (t) { '' => s.all, 'income' => s.income, 'expense' => s.expense, 'transfer' => s.transfer, _ => s.savings }),
                 selected: _type == t,
                 onSelected: (_) => setState(() => _type = t),
               ),
@@ -87,9 +94,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ),
       Expanded(child: txs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Data asche na.\n$e')),
+        error: (e, _) => Center(child: Text('${s.dataError}\n$e')),
         data: (list) => list.isEmpty
-            ? const Center(child: Text('Ei month e entry nai.'))
+            ? Center(child: Text(s.noEntryThisMonth))
             : ListView.builder(
                 itemCount: list.length,
                 itemBuilder: (context, i) {
@@ -98,7 +105,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     tx.date,
                     if (tx.spentByName != null) tx.spentByName!,
                     if (tx.fundedByName != null && tx.fundedByName != tx.spentByName)
-                      'taka: ${tx.fundedByName}',
+                      '${s.whoseMoney}: ${tx.fundedByName}',
                     if (tx.payee != null) tx.payee!,
                     if (tx.note != null) tx.note!,
                   ].join(' • ');
@@ -124,9 +131,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                               await _delete(tx);
                             }
                           },
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'edit', child: Text('Edit')),
-                            PopupMenuItem(value: 'delete', child: Text('Delete')),
+                          itemBuilder: (_) => [
+                            PopupMenuItem(value: 'edit', child: Text(s.edit)),
+                            PopupMenuItem(value: 'delete', child: Text(s.delete)),
                           ],
                         ),
                       ]),
