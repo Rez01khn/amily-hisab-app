@@ -5,6 +5,7 @@ import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import '../widgets/common.dart';
+import '../widgets/illustrations.dart';
 
 /// After login/register: family ache -> home, pending -> pending, na hole setup.
 Future<void> routeAfterAuth(BuildContext context, WidgetRef ref) async {
@@ -12,7 +13,7 @@ Future<void> routeAfterAuth(BuildContext context, WidgetRef ref) async {
   final me = await ref.read(meProvider.future);
   if (!context.mounted) return;
   if (me == null) {
-    context.go('/login');
+    context.go('/welcome');
   } else if (me['family'] != null) {
     context.go('/home');
   } else if (me['pending_family_name'] != null) {
@@ -22,6 +23,104 @@ Future<void> routeAfterAuth(BuildContext context, WidgetRef ref) async {
   }
 }
 
+/// Screen 1: Welcome / Landing screen (পরিবার হিসাব)
+class WelcomeScreen extends ConsumerWidget {
+  const WelcomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return Scaffold(
+      body: BotanicalBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+            child: Column(
+              children: [
+                const Spacer(flex: 2),
+                const Icon(Icons.family_restroom, size: 54, color: tealDark),
+                const SizedBox(height: 14),
+                Text(
+                  s.appName,
+                  style: const TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold,
+                    color: textDark,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  s.bn ? 'একসাথে হিসাব, শান্তিতে পরিবার' : s.tagline,
+                  style: const TextStyle(fontSize: 15, color: textMuted),
+                  textAlign: TextAlign.center,
+                ),
+                const Spacer(flex: 2),
+                const FamilyHouseIllustration(height: 210),
+                const Spacer(flex: 3),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton(
+                    onPressed: () => context.push('/login'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: tealDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Text(
+                          s.login,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const Align(
+                          alignment: Alignment.centerRight,
+                          child: Icon(Icons.chevron_right, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: OutlinedButton(
+                    onPressed: () => context.push('/register'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: tealDark,
+                      side: const BorderSide(color: tealDark, width: 1.4),
+                      backgroundColor: Colors.white.withOpacity(0.85),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    child: Text(
+                      s.bn ? 'নতুন অ্যাকাউন্ট তৈরি করুন' : 'Create new account',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Screen 2: Login Screen
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
   @override
@@ -32,6 +131,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
+  bool _obscure = true;
+  bool _rememberMe = true;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
 
   Future<void> _login() async {
     setState(() => _busy = true);
@@ -48,31 +156,243 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  InputDecoration _fieldDeco(String hint, IconData icon, {Widget? suffix}) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: textMuted, fontSize: 15),
+      prefixIcon: Icon(icon, color: textMuted, size: 20),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: borderLight),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: borderLight),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: tealMain, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Icon(Icons.family_restroom, size: 64, color: Colors.teal),
-            const SizedBox(height: 12),
-            Text(s.appName, style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 32),
-            TextField(controller: _email, keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(labelText: s.email, border: const OutlineInputBorder())),
-            const SizedBox(height: 12),
-            TextField(controller: _password, obscureText: true,
-                decoration: InputDecoration(labelText: s.password, border: const OutlineInputBorder())),
-            const SizedBox(height: 20),
-            SizedBox(width: double.infinity, child: FilledButton(
-              onPressed: _busy ? null : _login,
-              child: Text(_busy ? '...' : s.login))),
-            TextButton(
-              onPressed: () => context.go('/register'),
-              child: Text('${s.register} →')),
-          ]),
+      body: BotanicalBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: const Icon(Icons.chevron_left, size: 30, color: textDark),
+                    onPressed: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/welcome');
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Icon(Icons.family_restroom, size: 50, color: tealDark),
+                const SizedBox(height: 10),
+                Text(
+                  s.appName,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: textDark,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  s.bn ? 'আবারও স্বাগতম!' : 'Welcome back!',
+                  style: const TextStyle(fontSize: 15, color: textMuted),
+                ),
+                const SizedBox(height: 28),
+                TextField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: _fieldDeco(
+                    s.bn ? 'ইমেইল' : 'Email',
+                    Icons.mail_outline,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _password,
+                  obscureText: _obscure,
+                  decoration: _fieldDeco(
+                    s.password,
+                    Icons.lock_outline,
+                    suffix: IconButton(
+                      icon: Icon(
+                        _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                        color: textMuted,
+                        size: 20,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: Checkbox(
+                        value: _rememberMe,
+                        activeColor: tealDark,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        onChanged: (v) => setState(() => _rememberMe = v ?? true),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      s.bn ? 'আমাকে মনে রাখুন' : 'Remember me',
+                      style: const TextStyle(fontSize: 13, color: textDark),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () => showOk(
+                        context,
+                        s.bn
+                            ? 'পাসওয়ার্ড রিসেট করতে পরিবারের প্রধান বা সাপোর্টে যোগাযোগ করুন।'
+                            : 'Contact support to reset your password.',
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        s.bn ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot password?',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: tealMain,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton(
+                    onPressed: _busy ? null : _login,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: tealDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    child: Text(
+                      _busy ? '...' : s.login,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    const Expanded(child: Divider(color: borderLight)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Text(
+                        s.bn ? 'অথবা' : 'OR',
+                        style: const TextStyle(color: textMuted, fontSize: 13),
+                      ),
+                    ),
+                    const Expanded(child: Divider(color: borderLight)),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: OutlinedButton(
+                    onPressed: () => showOk(
+                      context,
+                      s.bn
+                          ? 'Google লগইন শীঘ্রই আসছে — এখন ইমেইল দিয়ে লগইন করুন।'
+                          : 'Google login coming soon — please sign in with email.',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: textDark,
+                      side: const BorderSide(color: borderLight),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 22,
+                          height: 22,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: const Text(
+                            'G',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFFDB4437),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          s.bn ? 'Google দিয়ে লগইন করুন' : 'Continue with Google',
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 26),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      s.bn ? 'নতুন অ্যাকাউন্ট? ' : 'New here? ',
+                      style: const TextStyle(color: textMuted, fontSize: 14),
+                    ),
+                    GestureDetector(
+                      onTap: () => context.push('/register'),
+                      child: Text(
+                        s.bn ? 'সাইন আপ করুন' : 'Sign up',
+                        style: const TextStyle(
+                          color: tealDark,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -90,6 +410,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
 
   Future<void> _register() async {
     setState(() => _busy = true);
@@ -110,29 +439,115 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
+  InputDecoration _deco(String label, IconData icon, {Widget? suffix}) => InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: textMuted, size: 20),
+        suffixIcon: suffix,
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: borderLight),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: borderLight),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: tealMain, width: 1.5),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(s.register)),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(children: [
-          TextField(controller: _name,
-              decoration: InputDecoration(labelText: '${s.name} (app e ei naam-i dekhabe)',
-                  border: const OutlineInputBorder())),
-          const SizedBox(height: 12),
-          TextField(controller: _email, keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(labelText: s.email, border: const OutlineInputBorder())),
-          const SizedBox(height: 12),
-          TextField(controller: _password, obscureText: true,
-              decoration: InputDecoration(labelText: '${s.password} (kompokkhe 8 character)',
-                  border: const OutlineInputBorder())),
-          const SizedBox(height: 20),
-          SizedBox(width: double.infinity, child: FilledButton(
-            onPressed: _busy ? null : _register,
-            child: Text(_busy ? '...' : s.register))),
-        ]),
+      body: BotanicalBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: const Icon(Icons.chevron_left, size: 30, color: textDark),
+                    onPressed: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/welcome');
+                      }
+                    },
+                  ),
+                ),
+                const Icon(Icons.family_restroom, size: 46, color: tealDark),
+                const SizedBox(height: 10),
+                Text(
+                  s.bn ? 'নতুন অ্যাকাউন্ট তৈরি করুন' : s.register,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: textDark,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                TextField(
+                  controller: _name,
+                  decoration: _deco(
+                    s.bn ? 'আপনার নাম' : s.name,
+                    Icons.person_outline,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: _deco(
+                    s.bn ? 'ইমেইল' : s.email,
+                    Icons.mail_outline,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _password,
+                  obscureText: _obscure,
+                  decoration: _deco(
+                    s.bn ? 'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)' : '${s.password} (min 8 chars)',
+                    Icons.lock_outline,
+                    suffix: IconButton(
+                      icon: Icon(
+                        _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                        color: textMuted,
+                        size: 20,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton(
+                    onPressed: _busy ? null : _register,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: tealDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    child: Text(
+                      _busy ? '...' : s.register,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -62,6 +62,9 @@ Route::prefix('v1')->group(function () {
         Route::post('categories', [CategoryController::class, 'store']);
         Route::patch('categories/{id}', [CategoryController::class, 'update'])->whereNumber('id');
         Route::delete('categories/{id}', [CategoryController::class, 'destroy'])->whereNumber('id');
+        Route::post('categories/{categoryId}/subcategories', [CategoryController::class, 'storeSubcategory'])->whereNumber('categoryId');
+        Route::patch('subcategories/{id}', [CategoryController::class, 'updateSubcategory'])->whereNumber('id');
+        Route::delete('subcategories/{id}', [CategoryController::class, 'destroySubcategory'])->whereNumber('id');
 
         Route::get('transactions', [TransactionController::class, 'index']);
         Route::post('transactions', [TransactionController::class, 'store']);
@@ -81,6 +84,7 @@ Route::prefix('v1')->group(function () {
         Route::get('reports/categories', [ReportController::class, 'categories']);
         Route::get('reports/members', [ReportController::class, 'members']);
         Route::get('reports/compare', [ReportController::class, 'compare']);
+        Route::get('reports/analytics', [ReportController::class, 'analytics']);
         Route::get('reports/export.csv', [ReportController::class, 'exportCsv']);
     });
 });

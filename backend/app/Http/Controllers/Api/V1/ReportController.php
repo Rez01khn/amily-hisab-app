@@ -42,6 +42,22 @@ class ReportController extends Controller
         ]);
     }
 
+    public function analytics(Request $request, LedgerService $ledger)
+    {
+        $family = $this->family($request);
+        $period = $request->query('period', 'monthly');
+        if (! in_array($period, ['daily', 'monthly', 'yearly'], true)) {
+            $period = 'monthly';
+        }
+        $defaultValue = match ($period) {
+            'daily' => now()->format('Y-m-d'),
+            'yearly' => now()->format('Y'),
+            default => now()->format('Y-m'),
+        };
+        $value = $request->query('value', $defaultValue);
+        return response()->json($ledger->analytics($family, $period, $value));
+    }
+
     /** Month hisab as CSV (opens in Excel). Amounts in taka with 2 decimals. */
     public function exportCsv(Request $request)
     {

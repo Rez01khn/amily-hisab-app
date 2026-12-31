@@ -3,9 +3,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/format.dart';
 import '../core/providers.dart';
 
-const tealDark = Color(0xFF0B6B57);
+const tealDark = Color(0xFF0A5C47);
 const tealMain = Color(0xFF0E7C66);
-const mintBg = Color(0xFFDFF3EC);
+const tealBright = Color(0xFF0D9B75);
+const incomeColor = Color(0xFF0D9B75);
+const expenseColor = Color(0xFFEF6B72);
+const appBg = Color(0xFFF1FAF6);
+const cardBg = Color(0xFFFFFFFF);
+const mintBg = Color(0xFFE0F3EC);
+const mintSoft = Color(0xFFF1FAF6);
+const pinkBg = Color(0xFFFDEBED);
+const pinkText = Color(0xFFEF6B72);
+const textDark = Color(0xFF132B24);
+const textMuted = Color(0xFF6B7E78);
+const borderLight = Color(0xFFE3ECE8);
+
+Color parseHexColor(String? hex, [Color fallback = tealMain]) {
+  if (hex == null || hex.isEmpty) return fallback;
+  final clean = hex.replaceFirst('#', '');
+  if (clean.length == 6) {
+    final v = int.tryParse('FF$clean', radix: 16);
+    if (v != null) return Color(v);
+  }
+  return fallback;
+}
 
 class MoneyText extends StatelessWidget {
   final int paisa;
@@ -149,12 +170,14 @@ IconData categoryIcon(String? icon, String? name) {
   switch (icon) {
     case 'home': return Icons.home_outlined;
     case 'shopping-basket': return Icons.shopping_basket_outlined;
+    case 'cleaning': return Icons.cleaning_services_outlined;
     case 'receipt': return Icons.receipt_long_outlined;
     case 'bus': return Icons.directions_bus_outlined;
     case 'utensils': return Icons.restaurant_outlined;
     case 'bag': return Icons.shopping_bag_outlined;
     case 'send': return Icons.send_outlined;
     case 'heart': return Icons.medical_services_outlined;
+    case 'school': return Icons.school_outlined;
     case 'credit-card': return Icons.credit_card_outlined;
     case 'piggy-bank': return Icons.savings_outlined;
     case 'user': return Icons.person_outline;

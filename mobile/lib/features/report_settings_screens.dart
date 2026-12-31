@@ -11,7 +11,6 @@ import '../core/format.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import '../widgets/common.dart';
-import 'transaction_form_screen.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -295,116 +294,263 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-/// "More" tab: budgets, reminders, reports, accounts, settings.
+/// Screen 9: "মেনু" tab — curved mint header, profile info, 7 menu items, soft-pink logout button.
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(stringsProvider);
-    final accounts = ref.watch(accountsProvider);
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
-      Text(s.more, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 12),
-      Card(child: Column(children: [
-        ListTile(leading: const Icon(Icons.swap_horiz, color: Colors.orange),
-            title: Text(s.transfer),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const TransactionFormScreen(type: 'transfer')))),
-        ListTile(leading: const Icon(Icons.savings_outlined, color: Colors.blue),
-            title: Text(s.addSavings),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const TransactionFormScreen(type: 'savings')))),
-        ListTile(leading: const Icon(Icons.pie_chart), title: Text(s.budgets),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/budgets')),
-        ListTile(leading: const Icon(Icons.alarm), title: Text(s.reminders),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/reminders')),
-        ListTile(leading: const Icon(Icons.bar_chart), title: Text(s.reports),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/reports')),
-        ListTile(leading: const Icon(Icons.settings), title: Text(s.settings),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/settings')),
-      ])),
-      const SizedBox(height: 16),
-      Text(s.account, style: Theme.of(context).textTheme.titleMedium),
-      accounts.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Text('${s.dataError} $e'),
-        data: (list) => Column(children: [
-          ...list.map((a) => Card(child: ListTile(
-                leading: const Icon(Icons.account_balance),
-                title: Text('${a.name}${a.ownerName != null ? ' (${a.ownerName})' : ''}'),
-                subtitle: Text(a.type.toUpperCase()),
-                trailing: MoneyText(a.balancePaisa),
-              ))),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.add),
-            label: const Text('Notun account (bank/bKash/Nagad/cash)'),
-            onPressed: () => _addAccount(context, ref),
-          ),
-        ]),
-      ),
-    ]);
-  }
 
-  Future<void> _addAccount(BuildContext context, WidgetRef ref) async {
-    final name = TextEditingController();
-    final opening = TextEditingController(text: '0');
-    String type = 'bank';
-    final members = ref.read(membersProvider).value ?? <Member>[];
-    int? ownerId = members.isNotEmpty ? members.first.id : null;
+  Future<void> _editName(
+      BuildContext context, WidgetRef ref, String current) async {
+    final bn = ref.read(banglaProvider);
+    final controller = TextEditingController(text: current);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => StatefulBuilder(builder: (c, setLocal) => AlertDialog(
-        title: const Text('Notun account'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name,
-              decoration: const InputDecoration(labelText: 'Naam (jemon: Amar Bank)')),
-          DropdownButtonFormField<String>(
-            value: type,
-            items: const [
-              DropdownMenuItem(value: 'bank', child: Text('Bank')),
-              DropdownMenuItem(value: 'bkash', child: Text('bKash')),
-              DropdownMenuItem(value: 'nagad', child: Text('Nagad')),
-              DropdownMenuItem(value: 'cash', child: Text('Cash')),
-              DropdownMenuItem(value: 'card', child: Text('Card')),
-            ],
-            onChanged: (v) => setLocal(() => type = v!),
-            decoration: const InputDecoration(labelText: 'Type'),
-          ),
-          DropdownButtonFormField<int>(
-            value: ownerId,
-            items: members.map((m) => DropdownMenuItem(
-                value: m.id, child: Text('${m.name} (${m.relationLabel})'))).toList(),
-            onChanged: (v) => setLocal(() => ownerId = v),
-            decoration: const InputDecoration(labelText: 'Kar account'),
-          ),
-          TextField(controller: opening,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Ekhon koto taka ache (opening)')),
-        ]),
+      builder: (c) => AlertDialog(
+        title: Text(bn ? 'নাম পরিবর্তন করুন' : 'Edit name'),
+        content: TextField(controller: controller),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Na')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Save')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(bn ? 'না' : 'Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(bn ? 'সংরক্ষণ' : 'Save')),
         ],
-      )),
+      ),
     );
     if (ok != true) return;
     try {
-      await ref.read(apiProvider).dio.post('/accounts', data: {
-        'name': name.text.trim(),
-        'type': type,
-        'owner_member_id': ownerId,
-        'opening_balance_paisa': takaToPaisa(opening.text),
-      });
-      ref.invalidate(accountsProvider);
-      ref.invalidate(dashboardProvider);
+      await ref
+          .read(apiProvider)
+          .dio
+          .patch('/auth/profile', data: {'name': controller.text.trim()});
+      ref.invalidate(meProvider);
+      ref.invalidate(membersProvider);
+      if (context.mounted) {
+        showOk(context, bn ? 'নাম আপডেট হয়েছে।' : 'Name updated.');
+      }
     } catch (e) {
       if (context.mounted) showError(context, ApiClient.errorMessage(e));
     }
   }
+
+  Future<void> _backupCsv(BuildContext context, WidgetRef ref) async {
+    final bn = ref.read(banglaProvider);
+    try {
+      final month = currentMonth();
+      final res = await ref.read(apiProvider).dio.get(
+            '/reports/export.csv',
+            queryParameters: {'month': month},
+            options: Options(responseType: ResponseType.bytes),
+          );
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File('${dir.path}/family-hisab-$month.csv');
+      await file.writeAsBytes(res.data as List<int>);
+      if (context.mounted) {
+        showOk(
+          context,
+          bn
+              ? 'ব্যাকআপ সেভ হয়েছে: ${file.path}'
+              : 'Backup saved: ${file.path}',
+        );
+      }
+    } catch (e) {
+      if (context.mounted) showError(context, ApiClient.errorMessage(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final bn = s.bn;
+    final me = ref.watch(meProvider).value;
+    final name = me?['name'] as String? ?? (bn ? 'সদস্য' : 'Member');
+    final email = me?['email'] as String? ?? '';
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+      children: [
+        // Top profile card with curved mint gradient
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFC8EDE0), Color(0xFFEAF7F2)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: AvatarInitial(name, radius: 28),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: textDark,
+                      ),
+                    ),
+                    if (email.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        email,
+                        style:
+                            const TextStyle(fontSize: 13, color: textMuted),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, color: textDark),
+                onPressed: () => _editName(context, ref, name),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // 7-item menu card
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: borderLight),
+          ),
+          child: Column(
+            children: [
+              _menuTile(
+                Icons.groups_outlined,
+                bn ? 'আমার পরিবার' : 'My family',
+                () => context.push('/members'),
+              ),
+              _divider(),
+              _menuTile(
+                Icons.category_outlined,
+                bn ? 'ক্যাটাগরি ম্যানেজমেন্ট' : 'Categories & subcategories',
+                () => context.push('/categories'),
+              ),
+              _divider(),
+              _menuTile(
+                Icons.person_outline,
+                bn ? 'প্রোফাইল সেটিংস' : 'Profile settings',
+                () => context.push('/settings'),
+              ),
+              _divider(),
+              _menuTile(
+                Icons.calendar_today_outlined,
+                bn ? 'বাজেট সেট করুন' : 'Set budgets',
+                () => context.push('/budgets'),
+              ),
+              _divider(),
+              _menuTile(
+                Icons.download_outlined,
+                bn ? 'রিপোর্ট ডাউনলোড' : 'Download report',
+                () => context.push('/reports'),
+              ),
+              _divider(),
+              _menuTile(
+                Icons.cloud_upload_outlined,
+                bn ? 'ডেটা ব্যাকআপ' : 'Data backup',
+                () => _backupCsv(context, ref),
+              ),
+              _divider(),
+              _menuTile(
+                Icons.info_outline,
+                bn ? 'অ্যাপ সম্পর্কে' : 'About app',
+                () => showAboutDialog(
+                  context: context,
+                  applicationName: s.appName,
+                  applicationVersion: '1.0.0',
+                  children: [
+                    Text(
+                      bn
+                          ? 'একসাথে হিসাব, শান্তিতে পরিবার। পরিবারের আয়-খরচের সহজ হিসাব অ্যাপ।'
+                          : 'Simple family income and expense tracking.',
+                    ),
+                  ],
+                ),
+              ),
+              _divider(),
+              _menuTile(
+                Icons.help_outline,
+                bn ? 'সাহায্য ও সাপোর্ট' : 'Help & support',
+                () => showOk(
+                  context,
+                  bn
+                      ? 'যেকোনো সমস্যায় পরিবারের প্রধান বা ডেভেলপারের সাথে যোগাযোগ করুন।'
+                      : 'Contact your family admin or support for help.',
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+
+        // Soft pink Logout button
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: FilledButton(
+            onPressed: () async {
+              try {
+                await ref.read(apiProvider).dio.post('/auth/logout');
+              } catch (_) {}
+              await ref.read(apiProvider).clearToken();
+              ref.invalidate(meProvider);
+              if (context.mounted) context.go('/welcome');
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: pinkBg,
+              foregroundColor: pinkText,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Text(
+              s.logout,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _menuTile(IconData icon, String title, VoidCallback onTap) {
+    return ListTile(
+      leading: Icon(icon, color: textDark, size: 22),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: textDark,
+        ),
+      ),
+      trailing: const Icon(Icons.chevron_right, color: textMuted),
+      onTap: onTap,
+    );
+  }
+
+  Widget _divider() =>
+      const Divider(height: 1, indent: 16, endIndent: 16, color: borderLight);
 }
